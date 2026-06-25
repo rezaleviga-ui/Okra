@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1B4332">
+<meta name="description" content="Aplikasi manajemen budidaya okra - data lahan, keuangan, dan laporan">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="OkraFarm">
+<link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<title>OkraFarm – Manajemen Budidaya Okra</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;600&display=swap');
+
+:root {
+  --green-900: #0A2518;
+  --green-800: #1B4332;
+  --green-700: #2D6A4F;
+  --green-600: #40916C;
+  --green-500: #52B788;
+  --green-400: #74C69D;
+  --green-200: #B7E4C7;
+  --green-100: #D8F3DC;
+  --green-50:  #EEF8F1;
+  --cream:     #F8F4E9;
+  --cream-dk:  #EDE8D5;
+  --gold:      #F4C430;
+  --gold-dk:   #D4A017;
+  --red-500:   #E53E3E;
+  --red-100:   #FEE2E2;
+  --blue-500:  #3B82F6;
+  --blue-100:  #DBEAFE;
+  --txt:       #0A2518;
+  --txt-2:     #4A7C59;
+  --txt-m:     #8BA89A;
+  --surface:   #FFFFFF;
+  --border:    #D8F3DC;
+  --sh:        0 2px 16px rgba(27,67,50,.10);
+  --sh-md:     0 4px 24px rgba(27,67,50,.15);
+  --r:         16px;
+  --r-sm:      10px;
+  --nav-h:     68px;
+  --top-h:     58px;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{height:100%;}
+body{
+  font-family:'Plus Jakarta Sans',sans-serif;
+  background:var(--cream);
+  color:var(--txt);
+  min-height:100dvh;
+  overflow-x:hidden;
+}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  height:var(--top-h);
+  background:var(--green-800);
+  padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 12px rgba(0,0,0,.25);
+}
+.topbar-brand{display:flex;align-items:center;gap:10px;}
+.topbar-logo{
+  width:34px;height:34px;background:var(--green-500);
+  border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.topbar-title{color:#fff;font-size:17px;font-weight:800;letter-spacing:-.3px;}
+.topbar-title span{color:var(--gold);}
+.topbar-actions{display:flex;gap:6px;}
+.icon-btn{
+  width:36px;height:36px;border-radius:9px;
+  background:rgba(255,255,255,.13);border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:17px;transition:background .2s;
+}
+.icon-btn:hover{background:rgba(255,255,255,.22);}
+.icon-btn:active{background:rgba(255,255,255,.3);}
+
+/* ── PAGES ── */
+.page{display:none;padding-top:var(--top-h);padding-bottom:calc(var(--nav-h)+16px);min-height:100dvh;}
+.page.active{display:block;}
+.page-scroll{padding:14px 14px 0;}
+
+/* ── BOTTOM NAV ── */
+.bottomnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  height:var(--nav-h);background:var(--green-800);
+  display:flex;align-items:stretch;
+  box-shadow:0 -2px 16px rgba(0,0,0,.2);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.nav-item{
+  flex:1;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:3px;cursor:pointer;border:none;
+  background:none;color:rgba(255,255,255,.45);
+  font-family:inherit;font-size:9.5px;font-weight:700;
+  letter-spacing:.3px;text-transform:uppercase;padding:6px 4px;
+  transition:color .2s;position:relative;
+}
+.nav-item .ni{font-size:21px;transition:transform .2s;}
+.nav-item.active{color:var(--gold);}
+.nav-item.active .ni{transform:scale(1.15);}
+.nav-item.active::before{
+  content:'';position:absolute;top:0;left:20%;right:20%;
+  height:3px;background:var(--gold);border-radius:0 0 4px 4px;
+}
+
+/* ── SECTION HEADER ── */
+.section-hd{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:12px;padding:6px 0 2px;
+}
+.section-hd h2{font-size:19px;font-weight:800;color:var(--green-800);}
+.section-hd p{font-size:11.5px;color:var(--txt-m);margin-top:2px;}
+.btn-add{
+  background:var(--green-700);color:#fff;border:none;
+  padding:8px 14px;border-radius:10px;font-family:inherit;
+  font-size:13px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;gap:5px;
+  transition:background .2s,transform .1s;white-space:nowrap;
+}
+.btn-add:active{transform:scale(.96);}
+.btn-add:hover{background:var(--green-600);}
+
+/* ── DASHBOARD HERO ── */
+.hero-banner{
+  background:linear-gradient(135deg,var(--green-800) 0%,var(--green-700) 60%,var(--green-600) 100%);
+  margin:-14px -14px 0;padding:22px 18px 30px;
+  position:relative;overflow:hidden;
+}
+.hero-banner::before{
+  content:'🌿';position:absolute;right:-12px;top:-12px;
+  font-size:110px;opacity:.07;transform:rotate(-20deg);pointer-events:none;
+}
+.hero-banner::after{
+  content:'';position:absolute;bottom:-28px;left:-20px;right:-20px;height:56px;
+  background:var(--cream);border-radius:50% 50% 0 0;
+}
+.hero-label{color:var(--green-200);font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:3px;}
+.hero-total{color:#fff;font-size:30px;font-weight:800;font-family:'JetBrains Mono',monospace;letter-spacing:-1px;}
+.hero-sub{color:var(--green-200);font-size:12px;margin-top:3px;}
+.hero-date{color:rgba(255,255,255,.55);font-size:10.5px;margin-top:10px;}
+
+.summary-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:9px;margin-top:22px;
+}
+.summary-card{
+  background:var(--surface);border-radius:var(--r);
+  padding:13px 14px;box-shadow:var(--sh);border:1px solid var(--border);
+}
+.summary-card.income{border-left:4px solid var(--green-500);}
+.summary-card.expense{border-left:4px solid var(--red-500);}
+.summary-card.profit{border-left:4px solid var(--gold);}
+.summary-card.lahan{border-left:4px solid var(--blue-500);}
+.sc-label{font-size:10.5px;color:var(--txt-m);font-weight:700;text-transform:uppercase;letter-spacing:.4px;}
+.sc-val{font-size:17px;font-weight:800;font-family:'JetBrains Mono',monospace;margin-top:4px;}
+.sc-val.income{color:var(--green-600);}
+.sc-val.expense{color:var(--red-500);}
+.sc-val.profit{color:var(--gold-dk);}
+.sc-val.lahan{color:var(--blue-500);}
+
+.recent-title{font-size:13px;font-weight:800;color:var(--green-800);margin:18px 0 9px;display:flex;align-items:center;gap:7px;}
+
+/* ── TRX ITEM ── */
+.trx-item{
+  background:var(--surface);border-radius:var(--r-sm);
+  padding:11px 13px;margin-bottom:7px;
+  border:1px solid var(--border);
+  display:flex;align-items:center;gap:11px;
+  cursor:pointer;transition:box-shadow .2s;
+}
+.trx-item:hover{box-shadow:var(--sh-md);}
+.trx-icon{
+  width:38px;height:38px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;
+}
+.trx-icon.in{background:var(--green-100);}
+.trx-icon.out{background:var(--red-100);}
+.trx-info{flex:1;min-width:0;}
+.trx-name{font-size:12.5px;font-weight:700;color:var(--txt);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.trx-meta{font-size:10.5px;color:var(--txt-m);margin-top:2px;}
+.trx-amt{font-size:13px;font-weight:800;font-family:'JetBrains Mono',monospace;white-space:nowrap;}
+.trx-amt.in{color:var(--green-600);}
+.trx-amt.out{color:var(--red-500);}
+
+/* ── LAHAN CARDS ── */
+.lahan-card{
+  background:var(--surface);border-radius:var(--r);
+  padding:15px;margin-bottom:11px;
+  border:1px solid var(--border);box-shadow:var(--sh);
+}
+.lahan-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:9px;}
+.lahan-id-badge{
+  background:var(--green-800);color:#fff;font-size:10px;font-weight:800;
+  padding:2px 8px;border-radius:20px;letter-spacing:.5px;text-transform:uppercase;
+}
+.lahan-name{font-size:16px;font-weight:800;color:var(--green-800);margin-top:5px;}
+.lahan-loc{font-size:11.5px;color:var(--txt-m);display:flex;align-items:center;gap:3px;margin-top:3px;}
+.lahan-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px;}
+.ls-item{background:var(--green-50);border-radius:8px;padding:7px;text-align:center;}
+.ls-val{font-size:13px;font-weight:800;color:var(--green-700);font-family:'JetBrains Mono',monospace;}
+.ls-label{font-size:9.5px;color:var(--txt-m);font-weight:600;margin-top:2px;}
+.lahan-actions{display:flex;gap:6px;margin-top:11px;}
+.btn-sm{
+  flex:1;padding:8px 4px;border-radius:8px;border:none;
+  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:3px;
+  transition:opacity .2s,transform .1s;
+}
+.btn-sm:active{transform:scale(.96);}
+.btn-primary{background:var(--green-700);color:#fff;}
+.btn-primary:hover{background:var(--green-600);}
+.btn-danger{background:var(--red-100);color:var(--red-500);}
+.btn-danger:hover{background:#fca5a5;}
+.btn-info{background:var(--blue-100);color:var(--blue-500);}
+
+/* ── FILTER BAR ── */
+.filter-bar{
+  display:flex;gap:7px;margin-bottom:10px;
+  overflow-x:auto;padding-bottom:4px;scrollbar-width:none;
+}
+.filter-bar::-webkit-scrollbar{display:none;}
+.filter-chip{
+  padding:6px 13px;border-radius:20px;border:1.5px solid var(--green-200);
+  font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+  background:var(--surface);color:var(--txt-m);white-space:nowrap;transition:all .15s;
+}
+.filter-chip.active{background:var(--green-800);color:#fff;border-color:var(--green-800);}
+
+/* ── FILTER SECTION LABEL ── */
+.filter-section-label{
+  font-size:9.5px;font-weight:800;color:var(--txt-m);
+  letter-spacing:.8px;text-transform:uppercase;
+  margin:8px 0 5px;
+}
+
+.trx-group-label{font-size:10.5px;font-weight:800;color:var(--txt-m);letter-spacing:.8px;text-transform:uppercase;margin:12px 0 5px;}
+
+/* ── EXPORT BAR ── */
+.export-bar{
+  background:var(--green-800);margin:-14px -14px 14px;
+  padding:11px 14px;display:flex;gap:8px;align-items:center;
+}
+.btn-export{
+  background:var(--gold);color:var(--green-900);border:none;
+  padding:7px 14px;border-radius:8px;font-family:inherit;
+  font-size:12px;font-weight:800;cursor:pointer;
+  display:flex;align-items:center;gap:5px;transition:opacity .2s;flex-shrink:0;
+}
+.btn-export:hover{opacity:.9;}
+.export-bar p{color:var(--green-200);font-size:11px;font-weight:600;}
+
+/* ── MODAL OVERLAY ── */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,37,24,.65);
+  z-index:200;display:none;align-items:flex-end;justify-content:center;
+  backdrop-filter:blur(3px);
+}
+.overlay.open{display:flex;}
+.modal{
+  background:var(--surface);border-radius:22px 22px 0 0;
+  width:100%;max-width:480px;max-height:93dvh;
+  overflow-y:auto;padding-bottom:max(env(safe-area-inset-bottom,0px),8px);
+  animation:slideUp .28s cubic-bezier(.34,1.36,.64,1);
+}
+@keyframes slideUp{from{transform:translateY(100%);opacity:0;}}
+.modal-handle{width:34px;height:4px;background:var(--cream-dk);border-radius:2px;margin:11px auto 0;}
+.modal-head{padding:11px 18px 14px;border-bottom:1px solid var(--border);}
+.modal-head h3{font-size:17px;font-weight:800;color:var(--green-800);}
+.modal-body{padding:14px 18px 20px;}
+
+/* ── FORM ── */
+.form-group{margin-bottom:13px;}
+.form-label{font-size:11px;font-weight:800;color:var(--txt-2);margin-bottom:5px;display:block;letter-spacing:.3px;text-transform:uppercase;}
+.form-input,.form-select,.form-textarea{
+  width:100%;padding:11px 13px;border-radius:var(--r-sm);
+  border:1.5px solid var(--border);background:var(--cream);
+  font-family:inherit;font-size:14px;color:var(--txt);
+  outline:none;transition:border-color .2s;
+  -webkit-appearance:none;appearance:none;
+}
+.form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--green-600);background:#fff;}
+.form-textarea{resize:none;height:72px;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+
+/* ── LUAS UNIT TOGGLE ── */
+.luas-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;}
+.unit-toggle{
+  display:flex;border-radius:var(--r-sm);overflow:hidden;
+  border:1.5px solid var(--border);height:44px;flex-shrink:0;
+}
+.unit-btn{
+  padding:0 12px;border:none;background:var(--cream);
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+  color:var(--txt-m);transition:all .15s;white-space:nowrap;
+}
+.unit-btn.active{background:var(--green-700);color:#fff;}
+
+/* ── FOTO ── */
+.photo-area{
+  border:2px dashed var(--green-200);border-radius:var(--r);
+  padding:18px;text-align:center;cursor:pointer;
+  transition:border-color .2s,background .2s;
+  position:relative;overflow:hidden;background:var(--cream);
+}
+.photo-area:hover{border-color:var(--green-400);background:var(--green-50);}
+.photo-area.has-photo{border-color:var(--green-400);border-style:solid;}
+.photo-preview{width:100%;max-height:200px;object-fit:cover;border-radius:10px;display:none;}
+.photo-placeholder{pointer-events:none;}
+.photo-placeholder .photo-icon{font-size:32px;margin-bottom:7px;}
+.photo-placeholder p{font-size:12px;color:var(--txt-m);font-weight:600;}
+.photo-placeholder span{font-size:11px;color:var(--green-500);font-weight:700;}
+.photo-btns{display:flex;gap:7px;margin-top:9px;}
+.btn-photo{
+  flex:1;padding:9px 4px;border-radius:8px;border:1.5px solid var(--green-200);
+  background:var(--surface);font-family:inherit;font-size:12px;font-weight:700;
+  color:var(--green-700);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;gap:5px;transition:all .2s;
+}
+.btn-photo:hover{background:var(--green-50);border-color:var(--green-400);}
+input[type=file]{display:none;}
+
+/* ── TYPE PILLS (trx) ── */
+.type-pills{display:flex;gap:8px;}
+.type-pill{
+  flex:1;padding:10px;border-radius:8px;
+  border:2px solid var(--border);background:var(--cream);
+  font-family:inherit;font-size:13px;font-weight:700;
+  cursor:pointer;text-align:center;transition:all .15s;
+}
+.type-pill[data-type="pemasukan"].active{background:var(--green-100);border-color:var(--green-600);color:var(--green-700);}
+.type-pill[data-type="pengeluaran"].active{background:var(--red-100);border-color:var(--red-500);color:var(--red-500);}
+
+/* ── STATUS PILLS ── */
+.status-pills{display:flex;gap:6px;flex-wrap:wrap;}
+.status-pill{
+  padding:6px 12px;border-radius:20px;border:1.5px solid var(--border);
+  background:var(--cream);font-family:inherit;font-size:11px;
+  font-weight:700;cursor:pointer;transition:all .15s;
+}
+.status-pill.active-tumbuh{background:var(--green-100);border-color:var(--green-600);color:var(--green-700);}
+.status-pill.active-panen{background:#FEF3C7;border-color:#D97706;color:#92400E;}
+.status-pill.active-selesai{background:#F3F4F6;border-color:#9CA3AF;color:#6B7280;}
+
+/* ── SUBMIT BTN ── */
+.btn-submit{
+  width:100%;padding:13px;border-radius:var(--r-sm);
+  border:none;background:var(--green-700);color:#fff;
+  font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+  margin-top:8px;transition:background .2s,transform .1s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-submit:hover{background:var(--green-600);}
+.btn-submit:active{transform:scale(.98);}
+.btn-submit.danger{background:var(--red-500);}
+.btn-submit.secondary{background:var(--cream-dk);color:var(--txt);}
+
+/* ── BADGES ── */
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 9px;border-radius:20px;font-size:10.5px;font-weight:700;}
+.badge-tumbuh{background:var(--green-100);color:var(--green-700);}
+.badge-panen{background:#FEF3C7;color:#92400E;}
+.badge-selesai{background:#F3F4F6;color:#6B7280;}
+
+/* ── LAPORAN ── */
+/* Summary total card */
+.lap-summary-total{
+  background:linear-gradient(135deg,var(--green-800),var(--green-700));
+  border-radius:var(--r);padding:18px 16px;margin-bottom:14px;
+  color:#fff;
+}
+.lap-summary-total h3{font-size:12px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--green-200);margin-bottom:14px;}
+.lst-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;}
+.lst-item{text-align:center;}
+.lst-val{font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+.lst-label{font-size:9px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;opacity:.7;margin-top:3px;}
+.lst-divider{width:1px;background:rgba(255,255,255,.15);margin:0 2px;}
+.lap-summary-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px;}
+.lap-summary-mini{
+  background:var(--surface);border-radius:var(--r-sm);padding:12px 13px;
+  border:1px solid var(--border);box-shadow:var(--sh);
+}
+.lsm-icon{font-size:18px;margin-bottom:5px;}
+.lsm-label{font-size:9.5px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.3px;}
+.lsm-val{font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace;margin-top:3px;}
+
+.lap-card{background:var(--surface);border-radius:var(--r);padding:15px;margin-bottom:9px;border:1px solid var(--border);box-shadow:var(--sh);}
+.lap-lahan-name{font-size:14px;font-weight:800;color:var(--green-800);margin-bottom:9px;display:flex;align-items:center;justify-content:space-between;}
+.lap-bar-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.lap-bar-label{font-size:10.5px;font-weight:700;color:var(--txt-m);width:52px;flex-shrink:0;}
+.lap-bar-track{flex:1;height:8px;background:var(--cream-dk);border-radius:4px;overflow:hidden;}
+.lap-bar-fill{height:100%;border-radius:4px;transition:width .6s cubic-bezier(.34,1.56,.64,1);}
+.lap-bar-fill.income{background:var(--green-500);}
+.lap-bar-fill.expense{background:var(--red-500);}
+.lap-bar-val{font-size:11px;font-weight:800;font-family:'JetBrains Mono',monospace;width:72px;text-align:right;flex-shrink:0;}
+.lap-profit{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+.lap-profit-label{font-size:12px;font-weight:700;color:var(--txt-m);}
+.lap-profit-val{font-size:15px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+/* Kategori breakdown */
+.lap-kategori{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+.lap-kat-title{font-size:10px;font-weight:800;color:var(--txt-m);letter-spacing:.5px;text-transform:uppercase;margin-bottom:7px;}
+.lap-kat-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;}
+.lap-kat-name{font-size:11px;font-weight:600;color:var(--txt-2);}
+.lap-kat-val{font-size:11px;font-weight:800;font-family:'JetBrains Mono',monospace;}
+
+/* ── DETAIL ── */
+.detail-photo{width:100%;height:170px;object-fit:cover;border-radius:var(--r);margin-bottom:13px;cursor:zoom-in;}
+.detail-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);}
+.detail-row:last-of-type{border-bottom:none;}
+.detail-key{font-size:11px;font-weight:700;color:var(--txt-m);text-transform:uppercase;letter-spacing:.3px;}
+.detail-val{font-size:13.5px;font-weight:700;color:var(--txt);text-align:right;max-width:62%;}
+
+/* ── PHOTO VIEWER ── */
+.photo-viewer{
+  position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:300;
+  display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;
+}
+.photo-viewer.open{display:flex;}
+.pv-img{max-width:95vw;max-height:82dvh;border-radius:12px;object-fit:contain;}
+.pv-close{color:#fff;font-size:34px;cursor:pointer;line-height:1;position:absolute;top:16px;right:18px;}
+
+/* ── TOAST ── */
+.toast{
+  position:fixed;bottom:calc(var(--nav-h)+14px);left:14px;right:14px;
+  background:var(--green-800);color:#fff;padding:11px 15px;
+  border-radius:var(--r-sm);font-size:13.5px;font-weight:600;
+  z-index:400;transform:translateY(16px);opacity:0;
+  transition:all .28s;pointer-events:none;text-align:center;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+.toast.error{background:var(--red-500);}
+.toast.success{background:var(--green-600);}
+
+/* ── EMPTY STATE ── */
+.empty-state{text-align:center;padding:44px 20px;color:var(--txt-m);}
+.empty-state .ei{font-size:52px;margin-bottom:11px;opacity:.6;}
+.empty-state h3{font-size:15px;font-weight:700;color:var(--txt-2);margin-bottom:4px;}
+.empty-state p{font-size:12.5px;line-height:1.6;}
+
+/* ── INSTALL BANNER ── */
+.install-banner{
+  display:none;margin:0 -14px;
+  background:linear-gradient(90deg,var(--green-700),var(--green-600));
+  padding:11px 16px;align-items:center;gap:10px;
+}
+.install-banner.show{display:flex;}
+.install-banner p{color:#fff;font-size:12px;font-weight:600;flex:1;line-height:1.4;}
+.btn-install{
+  background:var(--gold);color:var(--green-900);border:none;
+  padding:7px 13px;border-radius:8px;font-family:inherit;
+  font-size:12px;font-weight:800;cursor:pointer;flex-shrink:0;
+}
+.install-dismiss{background:none;border:none;color:rgba(255,255,255,.6);font-size:18px;cursor:pointer;padding:0 2px;flex-shrink:0;}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--green-200);border-radius:2px;}
+
+@media(min-width:480px){
+  .modal{border-radius:22px;margin-bottom:22px;}
+  .overlay{align-items:center;}
+}
+</style>
+</head>
+<body>
+
+<!-- TOP BAR -->
+<header class="topbar">
+  <div class="topbar-brand">
+    <div class="topbar-logo">🌿</div>
+    <div class="topbar-title">Okra<span>Farm</span></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="icon-btn" onclick="exportPDF()" title="Export PDF">📄</button>
+  </div>
+</header>
+
+<!-- PAGES -->
+<main>
+
+  <!-- ══ DASHBOARD ══ -->
+  <div id="page-dashboard" class="page active">
+    <div class="page-scroll">
+      <div id="install-banner" class="install-banner">
+        <p>📲 Pasang OkraFarm ke layar utama HP Anda!</p>
+        <button class="btn-install" id="btn-install-prompt">Pasang</button>
+        <button class="install-dismiss" onclick="dismissInstall()">✕</button>
+      </div>
+      <div class="hero-banner">
+        <div class="hero-label">💰 Saldo Bersih</div>
+        <div class="hero-total" id="hero-saldo">Rp 0</div>
+        <div class="hero-sub" id="hero-sub">Dari semua lahan budidaya</div>
+        <div class="hero-date" id="hero-date">📅</div>
+      </div>
+      <div class="summary-grid">
+        <div class="summary-card income">
+          <div class="sc-label">📈 Total Pemasukan</div>
+          <div class="sc-val income" id="dash-income">Rp 0</div>
+        </div>
+        <div class="summary-card expense">
+          <div class="sc-label">📉 Total Pengeluaran</div>
+          <div class="sc-val expense" id="dash-expense">Rp 0</div>
+        </div>
+        <div class="summary-card profit">
+          <div class="sc-label">💡 Keuntungan</div>
+          <div class="sc-val profit" id="dash-profit">Rp 0</div>
+        </div>
+        <div class="summary-card lahan">
+          <div class="sc-label">🌱 Total Lahan</div>
+          <div class="sc-val lahan" id="dash-lahan">0 Lahan</div>
+        </div>
+      </div>
+      <div class="recent-title">🕒 Transaksi Terbaru</div>
+      <div id="recent-list">
+        <div class="empty-state"><div class="ei">🌱</div><h3>Belum ada transaksi</h3><p>Tambah lahan dan catat transaksi pertama Anda</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LAHAN ══ -->
+  <div id="page-lahan" class="page">
+    <div class="page-scroll">
+      <div class="section-hd">
+        <div><h2>🌾 Data Lahan</h2><p>Kelola lahan budidaya okra Anda</p></div>
+        <button class="btn-add" onclick="openAddLahan()">＋ Tambah</button>
+      </div>
+      <div id="lahan-list">
+        <div class="empty-state"><div class="ei">🏡</div><h3>Belum ada lahan</h3><p>Tambahkan lahan pertama Anda untuk mulai mencatat</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TRANSAKSI ══ -->
+  <div id="page-transaksi" class="page">
+    <div class="page-scroll">
+      <div class="export-bar">
+        <button class="btn-export" onclick="exportPDF()">📄 Export PDF</button>
+        <p>Ekspor semua data ke PDF</p>
+      </div>
+      <div class="section-hd">
+        <div><h2>📒 Transaksi</h2><p>Catat pemasukan & pengeluaran</p></div>
+        <button class="btn-add" onclick="openTrxModal('')">＋ Tambah</button>
+      </div>
+
+      <!-- Filter: Lahan dulu -->
+      <div class="filter-section-label">🌾 Filter Lahan</div>
+      <div class="filter-bar" id="filter-lahan-bar">
+        <button class="filter-chip active" onclick="setLahanFilter('semua',this)">Semua Lahan</button>
+      </div>
+
+      <!-- Filter: Jenis -->
+      <div class="filter-section-label">📊 Jenis Transaksi</div>
+      <div class="filter-bar" id="filter-type-bar">
+        <button class="filter-chip active" onclick="setFilter('semua',this)">Semua</button>
+        <button class="filter-chip" onclick="setFilter('pemasukan',this)">📈 Pemasukan</button>
+        <button class="filter-chip" onclick="setFilter('pengeluaran',this)">📉 Pengeluaran</button>
+      </div>
+
+      <!-- Mini summary for filtered view -->
+      <div id="trx-filter-summary" style="display:none;margin-bottom:12px;">
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;">
+          <div style="background:var(--green-50);border-radius:10px;padding:9px 8px;text-align:center;border:1px solid var(--green-100);">
+            <div style="font-size:11px;font-weight:800;color:var(--green-600);font-family:'JetBrains Mono',monospace;" id="fsum-income">Rp 0</div>
+            <div style="font-size:9px;font-weight:700;color:var(--txt-m);margin-top:2px;text-transform:uppercase;">Masuk</div>
+          </div>
+          <div style="background:#FEF2F2;border-radius:10px;padding:9px 8px;text-align:center;border:1px solid #FECACA;">
+            <div style="font-size:11px;font-weight:800;color:var(--red-500);font-family:'JetBrains Mono',monospace;" id="fsum-expense">Rp 0</div>
+            <div style="font-size:9px;font-weight:700;color:var(--txt-m);margin-top:2px;text-transform:uppercase;">Keluar</div>
+          </div>
+          <div style="background:#FFFBEB;border-radius:10px;padding:9px 8px;text-align:center;border:1px solid #FDE68A;">
+            <div style="font-size:11px;font-weight:800;color:var(--gold-dk);font-family:'JetBrains Mono',monospace;" id="fsum-profit">Rp 0</div>
+            <div style="font-size:9px;font-weight:700;color:var(--txt-m);margin-top:2px;text-transform:uppercase;">Profit</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="trx-list">
+        <div class="empty-state"><div class="ei">📒</div><h3>Belum ada transaksi</h3><p>Catat pemasukan dan pengeluaran lahan Anda</p></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ LAPORAN ══ -->
+  <div id="page-laporan" class="page">
+    <div class="page-scroll">
+      <div class="export-bar">
+        <button class="btn-export" onclick="exportPDF()">📄 Export PDF</button>
+        <p>Download laporan lengkap</p>
+      </div>
+      <div class="section-hd">
+        <div><h2>📊 Laporan</h2><p>Ringkasan keuangan seluruh lahan</p></div>
+      </div>
+      <div id="laporan-content">
+        <div class="empty-state"><div class="ei">📊</div><h3>Belum ada data</h3><p>Tambah lahan dan transaksi untuk melihat laporan</p></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- BOTTOM NAV -->
+<nav class="bottomnav">
+  <button class="nav-item active" onclick="showPage('dashboard',this)">
+    <span class="ni">🏠</span><span>Beranda</span>
+  </button>
+  <button class="nav-item" onclick="showPage('lahan',this)">
+    <span class="ni">🌾</span><span>Lahan</span>
+  </button>
+  <button class="nav-item" onclick="showPage('transaksi',this)">
+    <span class="ni">📒</span><span>Transaksi</span>
+  </button>
+  <button class="nav-item" onclick="showPage('laporan',this)">
+    <span class="ni">📊</span><span>Laporan</span>
+  </button>
+</nav>
+
+<!-- ══════ MODAL TAMBAH/EDIT LAHAN ══════ -->
+<div class="overlay" id="modal-lahan" onclick="closeOutside(event,'modal-lahan')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><h3 id="modal-lahan-title">🌾 Tambah Lahan</h3></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Nama Lahan *</label>
+        <input class="form-input" id="lahan-nama" placeholder="cth: Lahan Sawah Utara" maxlength="60">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Lokasi / Alamat *</label>
+        <input class="form-input" id="lahan-lokasi" placeholder="cth: Desa Makmur, Blok A">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Luas</label>
+          <div class="luas-row">
+            <input class="form-input" id="lahan-luas" type="number" placeholder="500" min="0" step="any">
+            <div class="unit-toggle">
+              <button class="unit-btn active" id="unit-m2" onclick="setUnit('m2')">m²</button>
+              <button class="unit-btn" id="unit-ha" onclick="setUnit('ha')">ha</button>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tgl. Tanam</label>
+          <input class="form-input" id="lahan-tanam" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Status Lahan</label>
+        <div class="status-pills" id="status-pills">
+          <button class="status-pill active-tumbuh" data-status="tumbuh" onclick="selectStatus(this)">🌱 Tumbuh</button>
+          <button class="status-pill" data-status="panen" onclick="selectStatus(this)">🌿 Panen</button>
+          <button class="status-pill" data-status="selesai" onclick="selectStatus(this)">✅ Selesai</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan</label>
+        <textarea class="form-textarea" id="lahan-catatan" placeholder="Catatan tambahan tentang lahan..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="saveLahan()">💾 Simpan Lahan</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL TAMBAH TRANSAKSI ══════ -->
+<div class="overlay" id="modal-trx" onclick="closeOutside(event,'modal-trx')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-head"><h3>📒 Tambah Transaksi</h3></div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Jenis Transaksi *</label>
+        <div class="type-pills">
+          <button class="type-pill active" data-type="pemasukan" onclick="selectType(this)">📈 Pemasukan</button>
+          <button class="type-pill" data-type="pengeluaran" onclick="selectType(this)">📉 Pengeluaran</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Pilih Lahan *</label>
+        <select class="form-select" id="trx-lahan">
+          <option value="">-- Pilih Lahan --</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Keterangan / Deskripsi *</label>
+        <input class="form-input" id="trx-desc" placeholder="cth: Jual okra 50 kg">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Jumlah (Rp) *</label>
+          <input class="form-input" id="trx-amount" type="number" placeholder="250000" min="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanggal *</label>
+          <input class="form-input" id="trx-date" type="date">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Kategori</label>
+        <select class="form-select" id="trx-kategori">
+          <option value="Umum">Umum</option>
+          <option value="Benih">Benih</option>
+          <option value="Pupuk">Pupuk</option>
+          <option value="Pestisida">Pestisida</option>
+          <option value="Tenaga Kerja">Tenaga Kerja</option>
+          <option value="Peralatan">Peralatan</option>
+          <option value="Irigasi">Irigasi</option>
+          <option value="Penjualan Okra">Penjualan Okra</option>
+          <option value="Subsidi">Subsidi</option>
+          <option value="Lainnya">Lainnya</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">📸 Bukti Foto (opsional)</label>
+        <div class="photo-area" id="photo-area-trx">
+          <img class="photo-preview" id="photo-preview-trx" alt="Preview">
+          <div class="photo-placeholder" id="photo-placeholder-trx">
+            <div class="photo-icon">📷</div>
+            <p>Tap tombol di bawah untuk foto</p>
+            <span>Kamera atau pilih dari galeri</span>
+          </div>
+        </div>
+        <div class="photo-btns">
+          <button class="btn-photo" onclick="openCamera()">📸 Kamera</button>
+          <button class="btn-photo" onclick="openGallery()">🖼️ Galeri</button>
+          <button class="btn-photo" id="btn-clear-photo" style="display:none" onclick="clearPhoto()">🗑️ Hapus</button>
+        </div>
+        <input type="file" id="camera-input" accept="image/*" capture="environment" onchange="handlePhoto(this)">
+        <input type="file" id="gallery-input" accept="image/*" onchange="handlePhoto(this)">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Catatan Tambahan</label>
+        <textarea class="form-textarea" id="trx-catatan" placeholder="Keterangan tambahan..."></textarea>
+      </div>
+      <button class="btn-submit" onclick="saveTrx()">💾 Simpan Transaksi</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════ MODAL DETAIL TRANSAKSI ══════ -->
+<div class="overlay" id="modal-detail" onclick="closeOutside(event,'modal-detail')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-head" id="detail-head"><h3>📋 Detail Transaksi</h3></div>
+    <div class="modal-body" id="detail-body"></div>
+  </div>
+</div>
+
+<!-- ══════ MODAL KONFIRMASI ══════ -->
+<div class="overlay" id="modal-confirm" onclick="closeOutside(event,'modal-confirm')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-body" style="text-align:center;padding:24px 20px">
+      <div style="font-size:44px;margin-bottom:8px" id="confirm-icon">🗑️</div>
+      <h3 id="confirm-title" style="font-size:16px;font-weight:800;margin-bottom:8px">Hapus Data?</h3>
+      <p id="confirm-msg" style="font-size:13px;color:var(--txt-m);margin-bottom:18px;line-height:1.5">Data yang dihapus tidak bisa dikembalikan.</p>
+      <div style="display:flex;gap:9px">
+        <button class="btn-submit secondary" onclick="closeModal('modal-confirm')">Batal</button>
+        <button class="btn-submit danger" id="confirm-ok-btn">Hapus</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHOTO VIEWER -->
+<div class="photo-viewer" id="photo-viewer" onclick="closePhotoViewer()">
+  <span class="pv-close" onclick="closePhotoViewer()">✕</span>
+  <img class="pv-img" id="viewer-img" alt="Bukti Foto">
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════
+// SERVICE WORKER REGISTER
+// ══════════════════════════════
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// ══════════════════════════════
+// STATE
+// ══════════════════════════════
+let DB = {
+  lahan:     JSON.parse(localStorage.getItem('okra_lahan') || '[]'),
+  transaksi: JSON.parse(localStorage.getItem('okra_trx')   || '[]'),
+};
+let currentFilter      = 'semua';
+let currentLahanFilter = 'semua';
+let editLahanId        = null;
+let photoDataUrl       = null;
+let selectedType       = 'pemasukan';
+let selectedStatus     = 'tumbuh';
+let selectedUnit       = 'm2';
+let deferredPrompt     = null;
+
+function save() {
+  localStorage.setItem('okra_lahan', JSON.stringify(DB.lahan));
+  localStorage.setItem('okra_trx',   JSON.stringify(DB.transaksi));
+}
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmt(n) { return 'Rp ' + Number(n||0).toLocaleString('id-ID'); }
+function fmtShort(n) {
+  const v    = Math.abs(Number(n||0));
+  const sign = Number(n||0) < 0 ? '-' : '';
+  if(v>=1e9) return sign+'Rp '+(v/1e9).toFixed(1)+'M';
+  if(v>=1e6) return sign+'Rp '+(v/1e6).toFixed(1)+'jt';
+  if(v>=1e3) return sign+'Rp '+(v/1e3).toFixed(0)+'rb';
+  return sign+'Rp '+v;
+}
+function fmtDate(d) {
+  if(!d) return '-';
+  const parts = d.split('-');
+  if(parts.length===3) {
+    const dt = new Date(+parts[0], +parts[1]-1, +parts[2]);
+    return dt.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+  }
+  return new Date(d).toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'});
+}
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+// ══════════════════════════════
+// PWA INSTALL
+// ══════════════════════════════
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('btn-install-prompt').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const {outcome} = await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById('install-banner').classList.remove('show');
+  if (outcome==='accepted') showToast('OkraFarm berhasil dipasang! 🎉','success');
+});
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').classList.remove('show');
+  showToast('OkraFarm sudah terpasang ✓','success');
+});
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('show');
+  deferredPrompt = null;
+}
+
+// ══════════════════════════════
+// NAVIGATION
+// ══════════════════════════════
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  const renders = {
+    dashboard:  renderDashboard,
+    lahan:      renderLahan,
+    transaksi:  () => { renderFilterChips(); renderTrx(); },
+    laporan:    renderLaporan,
+  };
+  if (renders[name]) renders[name]();
+}
+
+// ══════════════════════════════
+// MODAL HELPERS
+// ══════════════════════════════
+function openModal(id)  { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+function closeOutside(e, id) { if (e.target===document.getElementById(id)) closeModal(id); }
+
+// ══════════════════════════════
+// DASHBOARD
+// ══════════════════════════════
+function renderDashboard() {
+  const income  = DB.transaksi.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+  const expense = DB.transaksi.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+  const profit  = income - expense;
+
+  document.getElementById('hero-saldo').textContent  = fmt(profit);
+  document.getElementById('hero-sub').textContent    = `Dari ${DB.lahan.length} lahan budidaya`;
+  document.getElementById('hero-date').textContent   = '📅 ' + new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('dash-income').textContent  = fmtShort(income);
+  document.getElementById('dash-expense').textContent = fmtShort(expense);
+  document.getElementById('dash-profit').textContent  = fmtShort(profit);
+  document.getElementById('dash-lahan').textContent   = DB.lahan.length + ' Lahan';
+
+  const recent = [...DB.transaksi].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0,8);
+  const el     = document.getElementById('recent-list');
+  if (!recent.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">🌱</div><h3>Belum ada transaksi</h3><p>Tambah lahan dan catat transaksi pertama Anda</p></div>`;
+    return;
+  }
+  el.innerHTML = recent.map(t => {
+    const lahan = DB.lahan.find(l=>l.id===t.lahanId);
+    const isIn  = t.type==='pemasukan';
+    return `<div class="trx-item" onclick="showTrxDetail('${t.id}')">
+      <div class="trx-icon ${isIn?'in':'out'}">${isIn?'📈':'📉'}</div>
+      <div class="trx-info">
+        <div class="trx-name">${escH(t.desc)}</div>
+        <div class="trx-meta">${lahan?escH(lahan.name):'?'} · ${fmtDate(t.date)}</div>
+      </div>
+      <div class="trx-amt ${isIn?'in':'out'}">${isIn?'+':'-'}${fmtShort(t.amount)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════
+// LAHAN
+// ══════════════════════════════
+function openAddLahan() {
+  editLahanId = null;
+  resetLahanForm();
+  document.getElementById('modal-lahan-title').textContent = '🌾 Tambah Lahan';
+  openModal('modal-lahan');
+}
+
+function renderLahan() {
+  const el = document.getElementById('lahan-list');
+  if (!DB.lahan.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">🏡</div><h3>Belum ada lahan</h3><p>Tambahkan lahan pertama Anda untuk mulai mencatat</p></div>`;
+    return;
+  }
+  const badgeMap    = {tumbuh:'badge-tumbuh',panen:'badge-panen',selesai:'badge-selesai'};
+  const statusLabel = {tumbuh:'🌱 Tumbuh',panen:'🌿 Panen',selesai:'✅ Selesai'};
+  el.innerHTML = DB.lahan.map(l => {
+    const trx = DB.transaksi.filter(t=>t.lahanId===l.id);
+    const inc = trx.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+    const exp = trx.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+    const st  = l.status||'tumbuh';
+    const luasTxt = l.luas ? `${l.luas} ${l.luasUnit||'m²'}` : '-';
+    return `<div class="lahan-card">
+      <div class="lahan-header">
+        <div>
+          <div class="lahan-id-badge">ID: ${l.id.slice(-4).toUpperCase()}</div>
+          <div class="lahan-name">${escH(l.name)}</div>
+          <div class="lahan-loc">📍 ${escH(l.lokasi)}</div>
+        </div>
+        <span class="badge ${badgeMap[st]}">${statusLabel[st]}</span>
+      </div>
+      <div class="lahan-stats">
+        <div class="ls-item"><div class="ls-val">${luasTxt}</div><div class="ls-label">Luas</div></div>
+        <div class="ls-item"><div class="ls-val" style="color:var(--green-600)">${fmtShort(inc)}</div><div class="ls-label">Pemasukan</div></div>
+        <div class="ls-item"><div class="ls-val" style="color:var(--red-500)">${fmtShort(exp)}</div><div class="ls-label">Pengeluaran</div></div>
+      </div>
+      <div class="lahan-actions">
+        <button class="btn-sm btn-info"    onclick="openTrxModal('${l.id}')">📒 Catat</button>
+        <button class="btn-sm btn-primary" onclick="editLahan('${l.id}')">✏️ Edit</button>
+        <button class="btn-sm btn-danger"  onclick="confirmDeleteLahan('${l.id}')">🗑️ Hapus</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setUnit(unit) {
+  selectedUnit = unit;
+  document.getElementById('unit-m2').classList.toggle('active', unit==='m2');
+  document.getElementById('unit-ha').classList.toggle('active', unit==='ha');
+}
+
+function selectStatus(btn) {
+  document.querySelectorAll('#status-pills .status-pill').forEach(b => b.className='status-pill');
+  btn.className = 'status-pill active-'+btn.dataset.status;
+  selectedStatus = btn.dataset.status;
+}
+
+function saveLahan() {
+  const nama   = document.getElementById('lahan-nama').value.trim();
+  const lokasi = document.getElementById('lahan-lokasi').value.trim();
+  if (!nama)   { showToast('Nama lahan wajib diisi!','error'); return; }
+  if (!lokasi) { showToast('Lokasi wajib diisi!','error'); return; }
+
+  const data = {
+    id:       editLahanId || uid(),
+    name:     nama,
+    lokasi,
+    luas:     document.getElementById('lahan-luas').value,
+    luasUnit: selectedUnit,
+    tanam:    document.getElementById('lahan-tanam').value,
+    status:   selectedStatus,
+    catatan:  document.getElementById('lahan-catatan').value,
+  };
+
+  if (editLahanId) {
+    const idx = DB.lahan.findIndex(l=>l.id===editLahanId);
+    if (idx>-1) { data.createdAt = DB.lahan[idx].createdAt; DB.lahan[idx] = data; }
+    editLahanId = null;
+  } else {
+    data.createdAt = Date.now();
+    DB.lahan.push(data);
+  }
+  save();
+  closeModal('modal-lahan');
+  resetLahanForm();
+  renderLahan();
+  renderFilterChips();
+  renderDashboard();
+  showToast('Lahan berhasil disimpan ✓','success');
+}
+
+function editLahan(id) {
+  const l = DB.lahan.find(x=>x.id===id);
+  if (!l) return;
+  editLahanId = id;
+  document.getElementById('modal-lahan-title').textContent = '✏️ Edit Lahan';
+  document.getElementById('lahan-nama').value    = l.name;
+  document.getElementById('lahan-lokasi').value  = l.lokasi;
+  document.getElementById('lahan-luas').value    = l.luas||'';
+  document.getElementById('lahan-tanam').value   = l.tanam||'';
+  document.getElementById('lahan-catatan').value = l.catatan||'';
+  selectedStatus = l.status||'tumbuh';
+  document.querySelectorAll('#status-pills .status-pill').forEach(b => {
+    b.className = 'status-pill' + (b.dataset.status===selectedStatus ? ' active-'+b.dataset.status : '');
+  });
+  setUnit(l.luasUnit||'m2');
+  openModal('modal-lahan');
+}
+
+function resetLahanForm() {
+  ['lahan-nama','lahan-lokasi','lahan-luas','lahan-tanam','lahan-catatan'].forEach(id => {
+    document.getElementById(id).value='';
+  });
+  selectedStatus = 'tumbuh';
+  document.querySelectorAll('#status-pills .status-pill').forEach(b => {
+    b.className = 'status-pill'+(b.dataset.status==='tumbuh'?' active-tumbuh':'');
+  });
+  setUnit('m2');
+  editLahanId = null;
+}
+
+function confirmDeleteLahan(id) {
+  const l   = DB.lahan.find(x=>x.id===id);
+  const cnt = DB.transaksi.filter(t=>t.lahanId===id).length;
+  document.getElementById('confirm-icon').textContent  = '🏡';
+  document.getElementById('confirm-title').textContent = 'Hapus Lahan?';
+  document.getElementById('confirm-msg').innerHTML =
+    `<b>${escH(l?.name)}</b><br>Lahan beserta <b>${cnt} transaksi</b> akan dihapus permanen.`;
+  document.getElementById('confirm-ok-btn').onclick = () => {
+    DB.lahan      = DB.lahan.filter(x=>x.id!==id);
+    DB.transaksi  = DB.transaksi.filter(t=>t.lahanId!==id);
+    save();
+    closeModal('modal-confirm');
+    renderLahan(); renderFilterChips(); renderDashboard();
+    showToast('Lahan dihapus','error');
+  };
+  openModal('modal-confirm');
+}
+
+// ══════════════════════════════
+// TRANSAKSI
+// ══════════════════════════════
+function renderFilterChips() {
+  const bar  = document.getElementById('filter-lahan-bar');
+  let   html = `<button class="filter-chip ${currentLahanFilter==='semua'?'active':''}" onclick="setLahanFilter('semua',this)">Semua Lahan</button>`;
+  DB.lahan.forEach(l => {
+    html += `<button class="filter-chip ${currentLahanFilter===l.id?'active':''}" onclick="setLahanFilter('${l.id}',this)">${escH(l.name)}</button>`;
+  });
+  bar.innerHTML = html;
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('#filter-type-bar .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrx();
+}
+
+function setLahanFilter(f, btn) {
+  currentLahanFilter = f;
+  document.querySelectorAll('#filter-lahan-bar .filter-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderTrx();
+}
+
+function renderTrx() {
+  let list = [...DB.transaksi].sort((a,b) => new Date(b.date)-new Date(a.date));
+  if (currentLahanFilter !== 'semua') list = list.filter(t => t.lahanId===currentLahanFilter);
+  if (currentFilter      !== 'semua') list = list.filter(t => t.type===currentFilter);
+
+  // Update mini summary
+  const allForLahan = currentLahanFilter==='semua'
+    ? DB.transaksi
+    : DB.transaksi.filter(t => t.lahanId===currentLahanFilter);
+  const sumIncome  = allForLahan.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+  const sumExpense = allForLahan.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+  const sumProfit  = sumIncome - sumExpense;
+
+  const fsum = document.getElementById('trx-filter-summary');
+  fsum.style.display = DB.transaksi.length ? 'block' : 'none';
+  document.getElementById('fsum-income').textContent  = fmtShort(sumIncome);
+  document.getElementById('fsum-expense').textContent = fmtShort(sumExpense);
+  document.getElementById('fsum-profit').textContent  = fmtShort(sumProfit);
+
+  const el = document.getElementById('trx-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">📒</div><h3>Tidak ada transaksi</h3><p>Coba ubah filter atau tambah transaksi baru</p></div>`;
+    return;
+  }
+
+  const groups = {};
+  list.forEach(t => {
+    const d = fmtDate(t.date);
+    if (!groups[d]) groups[d] = [];
+    groups[d].push(t);
+  });
+
+  el.innerHTML = Object.entries(groups).map(([date, items]) => `
+    <div class="trx-group-label">${date}</div>
+    ${items.map(t => {
+      const lahan = DB.lahan.find(l=>l.id===t.lahanId);
+      const isIn  = t.type==='pemasukan';
+      return `<div class="trx-item" onclick="showTrxDetail('${t.id}')">
+        <div class="trx-icon ${isIn?'in':'out'}">${isIn?'📈':'📉'}</div>
+        <div class="trx-info">
+          <div class="trx-name">${escH(t.desc)}</div>
+          <div class="trx-meta">${lahan?escH(lahan.name):'?'} · ${t.kategori||'Umum'}</div>
+        </div>
+        <div style="text-align:right;flex-shrink:0">
+          <div class="trx-amt ${isIn?'in':'out'}">${isIn?'+':'-'}${fmtShort(t.amount)}</div>
+          ${t.photo?`<div style="font-size:10px;color:var(--green-500);margin-top:2px">📷 foto</div>`:''}
+        </div>
+      </div>`;
+    }).join('')}
+  `).join('');
+}
+
+function openTrxModal(lahanId) {
+  selectedType = 'pemasukan';
+  document.querySelectorAll('.type-pill').forEach(b => {
+    b.classList.toggle('active', b.dataset.type==='pemasukan');
+  });
+  const sel = document.getElementById('trx-lahan');
+  sel.innerHTML = '<option value="">-- Pilih Lahan --</option>' +
+    DB.lahan.map(l => `<option value="${l.id}"${l.id===lahanId?' selected':''}>${escH(l.name)}</option>`).join('');
+  document.getElementById('trx-desc').value    = '';
+  document.getElementById('trx-amount').value  = '';
+  document.getElementById('trx-catatan').value = '';
+  document.getElementById('trx-date').value    = todayISO();
+  document.getElementById('trx-kategori').value = 'Umum';
+  clearPhoto();
+  openModal('modal-trx');
+}
+
+function selectType(btn) {
+  selectedType = btn.dataset.type;
+  document.querySelectorAll('.type-pill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function saveTrx() {
+  const lahanId = document.getElementById('trx-lahan').value;
+  const desc    = document.getElementById('trx-desc').value.trim();
+  const amount  = parseFloat(document.getElementById('trx-amount').value);
+  const date    = document.getElementById('trx-date').value;
+
+  if (!lahanId)          { showToast('Pilih lahan terlebih dahulu!','error'); return; }
+  if (!desc)             { showToast('Keterangan wajib diisi!','error'); return; }
+  if (!amount||amount<=0){ showToast('Jumlah harus lebih dari 0!','error'); return; }
+  if (!date)             { showToast('Tanggal wajib diisi!','error'); return; }
+
+  DB.transaksi.push({
+    id:        uid(),
+    type:      selectedType,
+    lahanId,
+    desc,
+    amount,
+    date,
+    kategori:  document.getElementById('trx-kategori').value,
+    catatan:   document.getElementById('trx-catatan').value,
+    photo:     photoDataUrl,
+    createdAt: Date.now(),
+  });
+  save();
+  closeModal('modal-trx');
+  renderTrx();
+  renderDashboard();
+  showToast('Transaksi berhasil disimpan ✓','success');
+}
+
+function showTrxDetail(id) {
+  const t     = DB.transaksi.find(x=>x.id===id);
+  if (!t) return;
+  const lahan = DB.lahan.find(l=>l.id===t.lahanId);
+  const isIn  = t.type==='pemasukan';
+  document.getElementById('detail-head').innerHTML = `<h3>${isIn?'📈 Pemasukan':'📉 Pengeluaran'}</h3>`;
+  document.getElementById('detail-body').innerHTML = `
+    ${t.photo
+      ? `<img class="detail-photo" src="${t.photo}" onclick="viewPhotoSrc('${id}')" alt="Bukti">`
+      : `<div style="text-align:center;padding:20px 0 10px;color:var(--txt-m);font-size:36px">📷</div>`}
+    <div class="detail-row"><span class="detail-key">Keterangan</span><span class="detail-val">${escH(t.desc)}</span></div>
+    <div class="detail-row"><span class="detail-key">Lahan</span><span class="detail-val">${lahan?escH(lahan.name):'-'}</span></div>
+    <div class="detail-row"><span class="detail-key">Jenis</span><span class="detail-val" style="color:${isIn?'var(--green-600)':'var(--red-500)'}">${isIn?'Pemasukan':'Pengeluaran'}</span></div>
+    <div class="detail-row"><span class="detail-key">Jumlah</span><span class="detail-val" style="color:${isIn?'var(--green-600)':'var(--red-500)'}"><b>${fmt(t.amount)}</b></span></div>
+    <div class="detail-row"><span class="detail-key">Tanggal</span><span class="detail-val">${fmtDate(t.date)}</span></div>
+    <div class="detail-row"><span class="detail-key">Kategori</span><span class="detail-val">${escH(t.kategori||'Umum')}</span></div>
+    ${t.catatan?`<div class="detail-row"><span class="detail-key">Catatan</span><span class="detail-val">${escH(t.catatan)}</span></div>`:''}
+    <button class="btn-submit danger" style="margin-top:16px" onclick="confirmDeleteTrx('${t.id}')">🗑️ Hapus Transaksi</button>
+  `;
+  openModal('modal-detail');
+}
+
+function viewPhotoSrc(id) {
+  const t = DB.transaksi.find(x=>x.id===id);
+  if (!t?.photo) return;
+  document.getElementById('viewer-img').src = t.photo;
+  document.getElementById('photo-viewer').classList.add('open');
+}
+
+function confirmDeleteTrx(id) {
+  const t = DB.transaksi.find(x=>x.id===id);
+  document.getElementById('confirm-icon').textContent  = '📒';
+  document.getElementById('confirm-title').textContent = 'Hapus Transaksi?';
+  document.getElementById('confirm-msg').innerHTML =
+    `<b>${escH(t?.desc)}</b><br>Transaksi akan dihapus permanen.`;
+  document.getElementById('confirm-ok-btn').onclick = () => {
+    DB.transaksi = DB.transaksi.filter(x=>x.id!==id);
+    save();
+    closeModal('modal-confirm');
+    closeModal('modal-detail');
+    renderTrx(); renderDashboard();
+    showToast('Transaksi dihapus','error');
+  };
+  openModal('modal-confirm');
+}
+
+// ══════════════════════════════
+// LAPORAN — SUMMARY TOTAL + PER LAHAN + KATEGORI
+// ══════════════════════════════
+function renderLaporan() {
+  const el = document.getElementById('laporan-content');
+  if (!DB.lahan.length) {
+    el.innerHTML = `<div class="empty-state"><div class="ei">📊</div><h3>Belum ada data</h3><p>Tambah lahan dan transaksi untuk melihat laporan</p></div>`;
+    return;
+  }
+
+  // Global totals
+  const totalIncome  = DB.transaksi.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+  const totalExpense = DB.transaksi.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+  const totalProfit  = totalIncome - totalExpense;
+  const totalTrx     = DB.transaksi.length;
+  const activeLahan  = DB.lahan.filter(l=>l.status==='tumbuh').length;
+  const panenLahan   = DB.lahan.filter(l=>l.status==='panen').length;
+
+  // Global kategori breakdown (pengeluaran)
+  const katMap = {};
+  DB.transaksi.filter(t=>t.type==='pengeluaran').forEach(t => {
+    const k = t.kategori||'Umum';
+    katMap[k] = (katMap[k]||0) + t.amount;
+  });
+  const katEntries = Object.entries(katMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+
+  // Rata-rata profit per lahan
+  const lahanWithTrx = DB.lahan.filter(l => DB.transaksi.some(t=>t.lahanId===l.id));
+  const avgProfit = lahanWithTrx.length
+    ? DB.lahan.reduce((s,l)=>{
+        const trx = DB.transaksi.filter(t=>t.lahanId===l.id);
+        const inc = trx.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+        const exp = trx.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+        return s+(inc-exp);
+      },0) / DB.lahan.length
+    : 0;
+
+  const maxVal = Math.max(...DB.lahan.map(l=>{
+    const trx = DB.transaksi.filter(t=>t.lahanId===l.id);
+    const inc = trx.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+    const exp = trx.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+    return Math.max(inc,exp);
+  }),1);
+
+  let html = `
+    <!-- SUMMARY TOTAL CARD -->
+    <div class="lap-summary-total">
+      <h3>📊 Ringkasan Keseluruhan</h3>
+      <div class="lst-grid">
+        <div class="lst-item">
+          <div class="lst-val" style="color:#74C69D">${fmtShort(totalIncome)}</div>
+          <div class="lst-label">Total Masuk</div>
+        </div>
+        <div class="lst-item">
+          <div class="lst-val" style="color:#FC8181">${fmtShort(totalExpense)}</div>
+          <div class="lst-label">Total Keluar</div>
+        </div>
+        <div class="lst-item">
+          <div class="lst-val" style="color:${totalProfit>=0?'#F4C430':'#FC8181'}">${fmtShort(totalProfit)}</div>
+          <div class="lst-label">Profit Bersih</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MINI STATS ROW -->
+    <div class="lap-summary-row">
+      <div class="lap-summary-mini">
+        <div class="lsm-icon">🌱</div>
+        <div class="lsm-label">Lahan Aktif</div>
+        <div class="lsm-val" style="color:var(--green-600)">${activeLahan} Lahan</div>
+      </div>
+      <div class="lap-summary-mini">
+        <div class="lsm-icon">🌿</div>
+        <div class="lsm-label">Lahan Panen</div>
+        <div class="lsm-val" style="color:#D97706">${panenLahan} Lahan</div>
+      </div>
+      <div class="lap-summary-mini">
+        <div class="lsm-icon">📒</div>
+        <div class="lsm-label">Total Transaksi</div>
+        <div class="lsm-val" style="color:var(--blue-500)">${totalTrx} Trx</div>
+      </div>
+      <div class="lap-summary-mini">
+        <div class="lsm-icon">💡</div>
+        <div class="lsm-label">Rata-rata Profit</div>
+        <div class="lsm-val" style="color:${avgProfit>=0?'var(--gold-dk)':'var(--red-500)'}">${fmtShort(avgProfit)}</div>
+      </div>
+    </div>`;
+
+  // Kategori pengeluaran terbesar (global)
+  if (katEntries.length) {
+    html += `<div class="lap-card">
+      <div class="lap-lahan-name"><span>📉 Pengeluaran per Kategori</span><span style="font-size:11px;color:var(--txt-m)">Top ${katEntries.length}</span></div>`;
+    const maxKat = katEntries[0][1]||1;
+    katEntries.forEach(([k,v]) => {
+      const pct = Math.round((v/maxKat)*100);
+      html += `<div class="lap-bar-row">
+        <span class="lap-bar-label" style="color:var(--red-500);font-size:9.5px">${escH(k)}</span>
+        <div class="lap-bar-track"><div class="lap-bar-fill expense" style="width:${pct}%"></div></div>
+        <span class="lap-bar-val" style="color:var(--red-500)">${fmtShort(v)}</span>
+      </div>`;
+    });
+    html += `</div>`;
+  }
+
+  html += `<div style="font-size:12px;font-weight:800;color:var(--green-800);margin:16px 0 10px;padding-bottom:6px;border-bottom:2px solid var(--green-100);">🌾 Detail Per Lahan</div>`;
+
+  // Per-lahan cards
+  html += DB.lahan.map(l => {
+    const trx    = DB.transaksi.filter(t=>t.lahanId===l.id);
+    const inc    = trx.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+    const exp    = trx.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+    const profit = inc - exp;
+    const incPct = Math.round((inc/maxVal)*100);
+    const expPct = Math.round((exp/maxVal)*100);
+    const luasTxt = l.luas ? `${l.luas} ${l.luasUnit||'m²'}` : '-';
+
+    // Per-lahan kategori pengeluaran
+    const lKatMap = {};
+    trx.filter(t=>t.type==='pengeluaran').forEach(t => {
+      const k = t.kategori||'Umum';
+      lKatMap[k] = (lKatMap[k]||0) + t.amount;
+    });
+    const lKatEntries = Object.entries(lKatMap).sort((a,b)=>b[1]-a[1]).slice(0,3);
+
+    const katHtml = lKatEntries.length ? `
+      <div class="lap-kategori">
+        <div class="lap-kat-title">📋 Pengeluaran per Kategori</div>
+        ${lKatEntries.map(([k,v])=>`
+          <div class="lap-kat-row">
+            <span class="lap-kat-name">${escH(k)}</span>
+            <span class="lap-kat-val" style="color:var(--red-500)">${fmt(v)}</span>
+          </div>`).join('')}
+      </div>` : '';
+
+    return `<div class="lap-card">
+      <div class="lap-lahan-name">
+        <span>${escH(l.name)}</span>
+        <span style="font-size:11px;color:var(--txt-m)">${luasTxt} · ${trx.length} trx</span>
+      </div>
+      <div>
+        <div class="lap-bar-row">
+          <span class="lap-bar-label" style="color:var(--green-600)">Masuk</span>
+          <div class="lap-bar-track"><div class="lap-bar-fill income" style="width:${incPct}%"></div></div>
+          <span class="lap-bar-val" style="color:var(--green-600)">${fmtShort(inc)}</span>
+        </div>
+        <div class="lap-bar-row">
+          <span class="lap-bar-label" style="color:var(--red-500)">Keluar</span>
+          <div class="lap-bar-track"><div class="lap-bar-fill expense" style="width:${expPct}%"></div></div>
+          <span class="lap-bar-val" style="color:var(--red-500)">${fmtShort(exp)}</span>
+        </div>
+      </div>
+      ${katHtml}
+      <div class="lap-profit">
+        <span class="lap-profit-label">Keuntungan Bersih</span>
+        <span class="lap-profit-val" style="color:${profit>=0?'var(--gold-dk)':'var(--red-500)'}">
+          ${profit>=0?'+':''}${fmt(profit)}
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = html;
+}
+
+// ══════════════════════════════
+// FOTO
+// ══════════════════════════════
+function openCamera()  { document.getElementById('camera-input').click(); }
+function openGallery() { document.getElementById('gallery-input').click(); }
+
+function handlePhoto(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const MAX = 900;
+      let w = img.width, h = img.height;
+      if (w>h) { if(w>MAX){h=Math.round(h*(MAX/w));w=MAX;} }
+      else     { if(h>MAX){w=Math.round(w*(MAX/h));h=MAX;} }
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      photoDataUrl = canvas.toDataURL('image/jpeg',0.78);
+      const prev = document.getElementById('photo-preview-trx');
+      const ph   = document.getElementById('photo-placeholder-trx');
+      prev.src = photoDataUrl;
+      prev.style.display = 'block';
+      ph.style.display   = 'none';
+      document.getElementById('photo-area-trx').classList.add('has-photo');
+      document.getElementById('btn-clear-photo').style.display = 'flex';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+function clearPhoto() {
+  photoDataUrl = null;
+  const prev = document.getElementById('photo-preview-trx');
+  const ph   = document.getElementById('photo-placeholder-trx');
+  if (prev) { prev.src=''; prev.style.display='none'; }
+  if (ph)   ph.style.display='block';
+  const pa = document.getElementById('photo-area-trx');
+  if (pa)   pa.classList.remove('has-photo');
+  const cb = document.getElementById('btn-clear-photo');
+  if (cb)   cb.style.display='none';
+}
+
+function closePhotoViewer() { document.getElementById('photo-viewer').classList.remove('open'); }
+
+// ══════════════════════════════
+// EXPORT PDF
+// ══════════════════════════════
+function exportPDF() {
+  const income  = DB.transaksi.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+  const expense = DB.transaksi.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+  const profit  = income - expense;
+  const now = new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+
+  const lahanRows = DB.lahan.map(l => {
+    const trx  = DB.transaksi.filter(t=>t.lahanId===l.id);
+    const inc  = trx.filter(t=>t.type==='pemasukan').reduce((s,t)=>s+t.amount,0);
+    const exp  = trx.filter(t=>t.type==='pengeluaran').reduce((s,t)=>s+t.amount,0);
+    const luasTxt = l.luas ? `${l.luas} ${l.luasUnit||'m²'}` : '-';
+    return `<tr>
+      <td>${escH(l.name)}</td>
+      <td>${escH(l.lokasi)}</td>
+      <td>${luasTxt}</td>
+      <td>${fmtDate(l.tanam)}</td>
+      <td style="color:#2D6A4F;font-weight:700">${fmt(inc)}</td>
+      <td style="color:#E53E3E;font-weight:700">${fmt(exp)}</td>
+      <td style="font-weight:800;color:${(inc-exp)>=0?'#D4A017':'#E53E3E'}">${fmt(inc-exp)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="7" style="text-align:center;color:#8BA89A;padding:16px">Belum ada data lahan</td></tr>';
+
+  const trxRows = [...DB.transaksi].sort((a,b)=>new Date(b.date)-new Date(a.date)).map(t => {
+    const lahan = DB.lahan.find(l=>l.id===t.lahanId);
+    return `<tr>
+      <td>${fmtDate(t.date)}</td>
+      <td>${lahan?escH(lahan.name):'-'}</td>
+      <td>${escH(t.desc)}</td>
+      <td>${escH(t.kategori||'Umum')}</td>
+      <td style="color:${t.type==='pemasukan'?'#2D6A4F':'#E53E3E'};font-weight:700">${t.type==='pemasukan'?'Pemasukan':'Pengeluaran'}</td>
+      <td style="font-weight:700;text-align:right">${fmt(t.amount)}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="6" style="text-align:center;color:#8BA89A;padding:16px">Belum ada transaksi</td></tr>';
+
+  const html = `<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<title>Laporan OkraFarm – ${now}</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:Arial,sans-serif;font-size:12px;color:#1B4332;}
+.cover{background:linear-gradient(135deg,#1B4332,#40916C);color:#fff;padding:44px 36px;}
+.cover h1{font-size:28px;font-weight:900;}
+.cover h1 span{color:#F4C430;}
+.cover p{margin-top:6px;opacity:.8;font-size:13px;}
+.cover .date{margin-top:20px;font-size:12px;opacity:.6;border-top:1px solid rgba(255,255,255,.2);padding-top:14px;}
+.summary{display:flex;gap:14px;padding:20px 36px;background:#F8F4E9;border-bottom:1px solid #D8F3DC;}
+.sb{flex:1;background:#fff;border-radius:10px;padding:14px;box-shadow:0 2px 6px rgba(27,67,50,.08);}
+.sb .label{font-size:9px;font-weight:700;color:#8BA89A;text-transform:uppercase;letter-spacing:.5px;}
+.sb .val{font-size:18px;font-weight:900;margin-top:4px;}
+.income{color:#2D6A4F;}.expense{color:#E53E3E;}.profitc{color:#D4A017;}
+.section{padding:20px 36px;}
+h2{font-size:14px;font-weight:800;margin-bottom:14px;padding-bottom:6px;border-bottom:2px solid #D8F3DC;}
+table{width:100%;border-collapse:collapse;font-size:11px;}
+th{background:#1B4332;color:#fff;padding:7px 9px;text-align:left;font-weight:700;}
+td{padding:7px 9px;border-bottom:1px solid #D8F3DC;vertical-align:top;}
+tr:nth-child(even) td{background:#F8F4E9;}
+.footer{text-align:center;padding:18px;font-size:10px;color:#8BA89A;border-top:1px solid #D8F3DC;}
+</style></head><body>
+<div class="cover">
+  <h1>🌿 Okra<span>Farm</span></h1>
+  <p>Laporan Keuangan Budidaya Okra</p>
+  <div class="date">📅 Dicetak: ${now} · ${DB.lahan.length} Lahan · ${DB.transaksi.length} Transaksi</div>
+</div>
+<div class="summary">
+  <div class="sb"><div class="label">Total Pemasukan</div><div class="val income">${fmt(income)}</div></div>
+  <div class="sb"><div class="label">Total Pengeluaran</div><div class="val expense">${fmt(expense)}</div></div>
+  <div class="sb"><div class="label">Keuntungan Bersih</div><div class="val profitc">${fmt(profit)}</div></div>
+</div>
+<div class="section">
+  <h2>🌾 Ringkasan Per Lahan</h2>
+  <table><tr><th>Nama Lahan</th><th>Lokasi</th><th>Luas</th><th>Tgl Tanam</th><th>Pemasukan</th><th>Pengeluaran</th><th>Profit</th></tr>${lahanRows}</table>
+</div>
+<div class="section">
+  <h2>📒 Riwayat Transaksi</h2>
+  <table><tr><th>Tanggal</th><th>Lahan</th><th>Keterangan</th><th>Kategori</th><th>Jenis</th><th style="text-align:right">Jumlah</th></tr>${trxRows}</table>
+</div>
+<div class="footer">OkraFarm – Aplikasi Manajemen Budidaya Okra | Dibuat untuk petani Indonesia</div>
+<script>window.onload=()=>{setTimeout(()=>window.print(),300)}<\/script>
+</body></html>`;
+
+  const win = window.open('','_blank');
+  if (win) { win.document.write(html); win.document.close(); }
+  else showToast('Izinkan pop-up untuk export PDF','error');
+}
+
+// ══════════════════════════════
+// TOAST
+// ══════════════════════════════
+function showToast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'toast show' + (type?' '+type:'');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.className='toast',2800);
+}
+
+// ══════════════════════════════
+// XSS HELPER
+// ══════════════════════════════
+function escH(s) {
+  if (!s) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════
+// INIT
+// ══════════════════════════════
+renderDashboard();
+renderFilterChips();
+</script>
+</body>
+</html>
